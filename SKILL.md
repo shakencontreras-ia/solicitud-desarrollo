@@ -1,9 +1,9 @@
 ---
 name: solicitud-desarrollo
-description: Llena la plantilla "Solicitud de Desarrollo de Producto" a partir de un audio (mp3, m4a, wav, ogg, opus, webm, mp4) o una transcripción/notas de reunión, hace preguntas de seguimiento sobre lo que falta o quedó vago, y entrega el formulario HTML ya llenado (listo para "Descargar en Word"). Úsala cuando el usuario mande un audio, transcript, minuta o notas de una petición de desarrollo, o diga "llena la solicitud", "arma el requerimiento", "pasa esto a la plantilla", "solicitud de desarrollo".
+description: Llena la plantilla "Solicitud de Desarrollo de Producto" a partir de un audio (mp3, m4a, wav, ogg, opus, webm, mp4), una transcripción/notas de reunión, o entrevistando al usuario por chat paso a paso; hace preguntas de seguimiento sobre lo que falta o quedó vago, y entrega el formulario HTML ya llenado (listo para "Descargar en Word"). Úsala cuando el usuario mande un audio, transcript, minuta o notas de una petición de desarrollo, o diga "llena la solicitud", "arma el requerimiento", "pasa esto a la plantilla", "solicitud de desarrollo", "quiero pedir un desarrollo", "necesito una nueva funcionalidad", o invoque /solicitud-desarrollo sin adjuntar nada (modo entrevista).
 ---
 
-# Solicitud de Desarrollo desde audio o transcript
+# Solicitud de Desarrollo: audio, transcript o entrevista
 
 Objetivo: convertir lo que alguien dijo (audio o texto) en la plantilla de solicitud llena, **sin inventar datos**, y
 preguntar lo que falta antes de entregar.
@@ -15,6 +15,24 @@ Archivos de la skill (rutas relativas a esta carpeta):
 - `assets/plantilla.html` — copia de la plantilla. Si el usuario indica otra (p. ej. `Plantilla- Solicitud desarrollo_.html` en su carpeta de trabajo), usa esa con `--template`.
 
 ## Flujo
+
+### 0. Elegir modo
+- Mandó **audio** → paso 1 (audio). Mandó **texto/transcript/notas** → paso 1 (texto).
+- No mandó nada, o dice "quiero hacer una solicitud" → **modo entrevista** (abajo).
+- Si no está claro, pregunta: "¿Tienes un audio o notas, o prefieres que te vaya preguntando?"
+
+### Modo entrevista (el usuario escribe y tú preguntas)
+Para personas que no tienen grabación: arma la solicitud conversando.
+1. Saluda en una línea y explica: "Te haré unas preguntas cortas (unos 10 minutos). Puedes responder 'no sé' o 'sáltala'."
+2. Empieza abierto: **"Cuéntame con tus palabras qué necesitas y por qué."** Extrae todo lo posible de esa respuesta (como en el paso 2) antes de seguir; no preguntes lo que ya respondió.
+3. Recorre las secciones en orden (1 → 5) solo con lo que falta, usando el banco de preguntas de `campos.md`:
+   - 1–3 preguntas por mensaje, agrupadas por tema; nunca un cuestionario de 20 campos de golpe.
+   - Opciones cerradas (tipo, plataforma, beneficio) con `AskUserQuestion`.
+   - Si la respuesta es vaga, repregunta una vez pidiendo un ejemplo o una cifra; si sigue vaga, avanza.
+   - Si el tipo es "Corrección de error (bug)", pregunta `bug_detalle` (pasos, qué pasa, qué debería pasar, desde cuándo, a cuántos afecta).
+4. Cada 2 secciones muestra un mini-resumen ("Hasta ahora tengo: …") para que corrija.
+5. Al terminar, muestra el resumen ✅/⚠️/❌ y salta al paso 4 (Generar). En este modo no aplica el límite de 2 rondas del paso 3.
+6. El usuario puede mezclar: si a mitad de la entrevista manda un audio o notas, procésalo y sigue preguntando solo lo que falte.
 
 ### 1. Obtener el texto
 - **Transcript / notas / texto pegado:** úsalo directo. Si viene de Claude Meetings, usa `get_meeting_transcript`.
@@ -50,6 +68,11 @@ Guarda el JSON en el scratchpad y ejecuta:
 - Ruta absoluta del HTML. Indica: ábrelo en el navegador, revisa y usa **Descargar en Word** para enviarlo al Product Owner.
 - Lista de lo que quedó pendiente o inferido.
 - Ofrece una ronda más de preguntas si quedan obligatorios vacíos.
+
+## Notas para cualquier usuario del equipo
+- `<skill>` es la carpeta donde está este `SKILL.md`; `<scratchpad>` es una carpeta temporal; `<carpeta-de-trabajo>` es la carpeta actual del usuario.
+- Si `python` no existe, prueba `py` (Windows) o `python3`.
+- Para notas de voz de WhatsApp (`.opus`/`.ogg`) funciona igual.
 
 ## Reglas
 - No inventes nombres, cifras, fechas, correos ni áreas.

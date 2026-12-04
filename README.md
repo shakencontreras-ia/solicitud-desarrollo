@@ -1,18 +1,41 @@
-# solicitud-desarrollo — Skill para Claude Code
+# solicitud-desarrollo — Skill para Claude
 
-Convierte un **audio** o una **transcripción/notas de reunión** en la plantilla *Solicitud de Desarrollo de Producto* ya llenada, haciendo **preguntas de seguimiento** sobre lo que falta o quedó vago.
+Llena la plantilla **Solicitud de Desarrollo de Producto** de tres formas:
 
-## Instalación
+| Modo | Qué haces | Qué hace Claude |
+|---|---|---|
+| **Entrevista** | Escribes `/solicitud-desarrollo` (o "quiero hacer una solicitud de desarrollo") | Te pregunta paso a paso hasta completar la plantilla |
+| **Audio** | Le pasas la ruta de una grabación (`.m4a`, `.mp3`, `.wav`, `.ogg`/`.opus` de WhatsApp…) | La transcribe, llena lo que pueda y te pregunta lo que falta |
+| **Transcript / notas** | Pegas el texto de la reunión o tus notas | Llena lo que pueda y te pregunta lo que falta |
+
+Al final genera `Solicitud - <título>.html` ya llenado: ábrelo en el navegador, revísalo y usa **Descargar en Word** para enviarlo al Product Owner.
+
+---
+
+## Instalación en Claude Code (recomendado: soporta audio)
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/shakencontreras-ia/solicitud-desarrollo "$env:USERPROFILE\.claude\skills\solicitud-desarrollo"
+```
+**Mac / Linux:**
 ```bash
 git clone https://github.com/shakencontreras-ia/solicitud-desarrollo ~/.claude/skills/solicitud-desarrollo
 ```
-Reinicia Claude Code. Para audio (opcional): `python -m pip install faster-whisper`.
+Cierra y vuelve a abrir Claude Code. Para actualizar más adelante: `git pull` dentro de esa carpeta.
 
-## Uso
-- `/solicitud-desarrollo` y pega el transcript, o
-- "llena la solicitud con este audio: C:\ruta\reunion.m4a"
+**Para audio** (una sola vez, requiere Python 3.9+):
+```
+python -m pip install faster-whisper
+```
+La transcripción es local (el audio no sale de tu computadora). La primera vez descarga el modelo (~500 MB).
 
-Flujo: transcribe → extrae campos sin inventar → muestra ✅/⚠️/❌ → hasta 2 rondas de preguntas → genera `Solicitud - <título>.html` (+ `.json`). Ábrelo y usa **Descargar en Word**.
+## Instalación en claude.ai (web / escritorio)
+1. Descarga `solicitud-desarrollo.zip` desde [Releases](https://github.com/shakencontreras-ia/solicitud-desarrollo/releases) (o *Code → Download ZIP*).
+2. En Claude: **Configuración → Capacidades → Skills → Subir skill** y elige el zip.
+3. Úsala en modo **entrevista** o pegando el **transcript**. El modo audio puede no funcionar ahí; si tienes un audio, transcríbelo antes o usa Claude Code.
+
+---
 
 ## Estructura
 | Archivo | Para qué |
@@ -20,5 +43,5 @@ Flujo: transcribe → extrae campos sin inventar → muestra ✅/⚠️/❌ → 
 | `SKILL.md` | Instrucciones de la skill |
 | `references/campos.md` | Campos, opciones válidas y banco de preguntas |
 | `scripts/transcribe.py` | Audio → texto (faster-whisper, local) |
-| `scripts/fill_template.py` | JSON → HTML llenado, valida opciones y obligatorios |
+| `scripts/fill_template.py` | JSON → HTML llenado; valida opciones y obligatorios |
 | `assets/plantilla.html` | Plantilla base |
